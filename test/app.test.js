@@ -290,7 +290,7 @@ test('the runtime wrapper is valid JavaScript and scopes a feature to its site',
 });
 
 test('pages, MCP and the widget files are served', async () => {
-  for (const p of ['/', '/pricing', '/docs', '/app', '/llms.txt', '/widget/content.js', '/widget/background.js', '/widget/runtime.js', '/static/site.css', '/health', '/install.sh', '/robots.txt']) {
+  for (const p of ['/', '/pricing', '/docs', '/security', '/app', '/llms.txt', '/widget/content.js', '/widget/background.js', '/widget/runtime.js', '/static/site.css', '/health', '/install.sh', '/robots.txt']) {
     const r = await call(p);
     assert.equal(r.status, 200, p);
   }
