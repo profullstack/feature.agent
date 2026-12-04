@@ -4,3 +4,5 @@ dist
 *.db
 *.db-*
 .env*
+.claude
+.tmp-*

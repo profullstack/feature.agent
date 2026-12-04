@@ -1,0 +1,20 @@
+{
+  "name": "@profullstack/feature-agent",
+  "version": "0.1.0",
+  "description": "Drop-in AI feature builder for web extensions: people describe a feature for the site they are on, review it, and it runs inside the page (no iframes) with their own session. Hosted on c0mpute.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://feature.agent.pit.world/docs#widget",
+  "repository": { "type": "git", "url": "git+https://github.com/profullstack/feature.agent.git", "directory": "packages/widget" },
+  "keywords": ["web-extension", "manifest-v3", "userscripts", "ai", "widget", "c0mpute"],
+  "files": ["src", "index.d.ts", "README.md"],
+  "types": "./index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./src/background.js" },
+    "./background": { "types": "./index.d.ts", "default": "./src/background.js" },
+    "./runtime": { "types": "./index.d.ts", "default": "./src/runtime.js" },
+    "./content": "./src/content.js",
+    "./content.js": "./src/content.js"
+  },
+  "publishConfig": { "access": "public" }
+}

@@ -16,12 +16,12 @@ CREATE TABLE IF NOT EXISTS account_keys (
   key_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, label TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, last_used INTEGER);
 CREATE INDEX IF NOT EXISTS account_keys_account ON account_keys(account_id);
 CREATE TABLE IF NOT EXISTS device_logins (
-  device_hash TEXT PRIMARY KEY, user_code TEXT NOT NULL, label TEXT NOT NULL DEFAULT '', key_plain TEXT, account_id TEXT,
+  device_hash TEXT PRIMARY KEY, user_code TEXT NOT NULL, label TEXT NOT NULL DEFAULT '', key_plain TEXT, account_id TEXT, link_account TEXT,
   expires_at INTEGER NOT NULL, last_poll INTEGER);
 CREATE TABLE IF NOT EXISTS link_intents (id TEXT PRIMARY KEY, account_id TEXT NOT NULL, expires_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS features (
   id TEXT PRIMARY KEY, account_id TEXT NOT NULL, root_id TEXT NOT NULL, name TEXT NOT NULL, summary TEXT NOT NULL DEFAULT '',
-  origin TEXT NOT NULL, matches TEXT NOT NULL, js TEXT NOT NULL, css TEXT NOT NULL DEFAULT '', hosts TEXT NOT NULL DEFAULT '[]',
+  origin TEXT NOT NULL, url TEXT NOT NULL DEFAULT '', matches TEXT NOT NULL, js TEXT NOT NULL, css TEXT NOT NULL DEFAULT '', hosts TEXT NOT NULL DEFAULT '[]',
   notes TEXT NOT NULL DEFAULT '[]', state TEXT NOT NULL DEFAULT 'draft', version INTEGER NOT NULL DEFAULT 1, prompt TEXT NOT NULL DEFAULT '',
   provider TEXT NOT NULL DEFAULT '', model TEXT NOT NULL DEFAULT '', share_slug TEXT UNIQUE, installs INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
