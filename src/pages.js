@@ -28,6 +28,7 @@ async function siteFooter() {
       links: [
         { label: 'Pricing', href: '/pricing' },
         { label: 'Docs', href: '/docs' },
+        { label: 'Security', href: '/security' },
         { label: 'MCP', href: '/docs#mcp' },
         { label: 'llms.txt', href: '/llms.txt' },
       ],
@@ -60,7 +61,7 @@ ${canonical !== null ? `<link rel="canonical" href="${SITE}${canonical}">` : ''}
 function nav(active = '') {
   const a = (href, label) => `<a href="${href}"${active === href ? ' aria-current="page"' : ''}>${label}</a>`;
   return `<header class="top"><a class="brand" href="/">${LOGO}<span>feature<b>.agent</b></span></a>
-<nav>${a('/#install', 'Install')}${a('/pricing', 'Pricing')}${a('/docs', 'Docs')}<a class="btn small primary" href="/app">Dashboard</a></nav></header>`;
+<nav>${a('/#install', 'Install')}${a('/pricing', 'Pricing')}${a('/security', 'Security')}${a('/docs', 'Docs')}<a class="btn small primary" href="/app">Dashboard</a></nav></header>`;
 }
 
 const usd = (cents) => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
@@ -143,7 +144,7 @@ export async function homePage() {
   <details><summary>Do I need a credit card or an account?</summary><p>No. The extension makes a private account key on first use and the ${TRIAL_DAYS()}-day trial starts with your first build. Sign in with CoinPay later if you want the same features on another device.</p></details>
   <details><summary>What happens after the trial?</summary><p>You move to the free plan: ${L.free.builds} new features or changes a day. Everything you already built keeps running.</p></details>
   <details><summary>What does it send when I ask for a feature?</summary><p>Your request and the structure of the page: tags, ids, classes and short labels such as button text. Values typed into form fields are never included. The request goes to our server and on to the model that writes the code, which is usually a peer node on the c0mpute network, so do not build on a page whose labels themselves are confidential.</p></details>
-  <details><summary>Is running generated code safe?</summary><p>Treat it like any script you install: read the summary and the code before you turn it on. feature.agent screens the code, lists what it reads and who it talks to, limits it to the one site it was built for, and sends requests to other sites without your cookies. It is a review aid, not a sandbox.</p></details>
+  <details><summary>Is running generated code safe?</summary><p>The full account is in the <a href="/security">security report</a>. Treat it like any script you install: read the summary and the code before you turn it on. feature.agent screens the code, lists what it reads and who it talks to, limits it to the one site it was built for, and sends requests to other sites without your cookies. It is a review aid, not a sandbox.</p></details>
   <details><summary>Which browsers?</summary><p>Chrome, Edge, Brave and other Chromium browsers from version 120, and Firefox from 136. They need the browser's "Allow User Scripts" switch, which is how browsers let an extension run code you approved.</p></details>
   <details><summary>Will a site update break my feature?</summary><p>It can, if the site changes the part of the page the feature attaches to. Open the widget and say "it stopped showing up": the next build reads the new page.</p></details>
   <details><summary>Which AI writes the code?</summary><p>Open models served by the c0mpute peer network first. If c0mpute cannot answer in time, a hosted model takes over so you are not left waiting.</p></details>
@@ -313,6 +314,125 @@ document.addEventListener('feature-agent:error', (e) => { msg.textContent = e.de
 </main>${await foot()}</body></html>`;
 }
 
+/* ------------------------------------------------------ security -- */
+
+/** The TronBrowser Store's scan of the published bundle (tron-ext-scanner-0.1.0, 0.1.0 bundle). Update on each store publish. */
+const SCAN = {
+  scanner: 'tron-ext-scanner-0.1.0', bundle: '0.1.0', date: '4 December 2026', label: 'suspicious',
+  counts: { critical: 0, high: 1, medium: 1, low: 0 },
+  findings: [
+    { sev: 'high', rule: 'broad-host-access', what: 'Requests access to all sites', why: 'You choose which site to add a feature to, so the panel has to be able to open anywhere. A feature itself is registered for one site only.' },
+    { sev: 'medium', rule: 'perm-scripting', what: 'Requests the "scripting" permission', why: 'Used once: to put the panel into a tab that was already open when you installed the extension.' },
+  ],
+};
+
+const PERMS = [
+  ['userScripts', 'Runs the features you approved. The browser keeps this behind its own "Allow User Scripts" switch, which you turn on yourself.'],
+  ['<all_urls>', 'Lets the panel open on whichever site you pick. No page is read until you open the panel and press Build.'],
+  ['storage', 'Keeps your account key inside the extension. It is never written into a page.'],
+  ['activeTab', 'Acts on the tab you are looking at when you click the icon.'],
+  ['scripting', 'Adds the panel to tabs that were open before you installed.'],
+  ['alarms', 'Re-syncs your switched-on features every 30 minutes.'],
+];
+
+const CHECKS = [
+  'It must parse as JavaScript', 'No eval()', 'No new Function()', 'No import statements or dynamic import()', 'No extension APIs (chrome.*, browser.*)',
+  'No document.write()', 'No <script> tags', 'No string timers', 'No inline on* handlers', 'No service workers',
+  'Every other host it names must be declared, and is shown to you', 'At most 60 KB of script and 20 KB of styles',
+];
+
+const HOLDS = [
+  'Nothing runs until you press Try or Keep.',
+  'A feature runs on the one site it was built for, on the paths shown in its review. The runtime checks the address again before running.',
+  'Your account key stays in the extension. Pages, and features, never see it.',
+  'A page cannot pose as a feature: features talk to the extension on a channel pages do not have.',
+  'Requests a feature makes to other sites go without your cookies, and only to hosts it declared.',
+  'What you type into forms and the text of the page are not read when you ask for a feature. Only structure and labels are sent.',
+  'Every build is a version. One click goes back.',
+  'Account keys are stored hashed on the server.',
+];
+
+const NOT_GUARANTEED = [
+  'It is not a sandbox. A feature you switch on can read the page it runs on and call that site as you, like any script in the page. Read it first.',
+  'A model wrote the code. It can be wrong, and the checks catch dangerous patterns, not bugs.',
+  'Button, link and heading labels on the page go to the model, which is usually a peer node on the c0mpute network. Do not build on a page whose labels are themselves confidential.',
+  'Shared data is readable and writable by everyone who installs the same feature.',
+  'A shared feature is someone else\'s code. It arrives switched off; review it like any other.',
+  'The store scan marks the extension "suspicious" because it asks for all sites. That finding is correct and is explained above.',
+  'No outside firm has audited this yet.',
+];
+
+const SEV = { critical: '#ff5d73', high: '#ffb347', medium: '#ffd27c', low: '#5eead4' };
+
+function flowSvg() {
+  const box = (x, title, sub, hot) => `<g><rect x="${x}" y="46" width="168" height="92" rx="14" fill="${hot ? '#ffb347' : '#141b25'}" stroke="${hot ? '#ffb347' : '#5eead4'}" stroke-width="3"/>
+<text x="${x + 84}" y="86" text-anchor="middle" font-size="17" font-weight="800" fill="${hot ? '#0b0f14' : '#e8edf3'}">${title}</text>
+<text x="${x + 84}" y="110" text-anchor="middle" font-size="12" fill="${hot ? '#0b0f14' : '#93a1b2'}">${sub}</text></g>`;
+  const arrow = (x, label) => `<g><path d="M${x} 92h44" stroke="#ffb347" stroke-width="4" stroke-linecap="round"/><path d="M${x + 36} 82l12 10-12 10" fill="none" stroke="#ffb347" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="${x + 24}" y="168" text-anchor="middle" font-size="11.5" fill="#93a1b2">${label}</text></g>`;
+  return `<svg class="flow" viewBox="0 0 1040 190" role="img" aria-label="Where your data goes: the page, the panel, the extension, feature.agent on c0mpute, then the model. Only your request and the page structure cross from the extension onward.">
+<text x="8" y="24" font-size="13" font-weight="700" fill="#5eead4" letter-spacing="1.5">STAYS IN YOUR BROWSER</text>
+<text x="640" y="24" font-size="13" font-weight="700" fill="#ffb347" letter-spacing="1.5">LEAVES YOUR BROWSER</text>
+<path d="M620 8v176" stroke="#25303d" stroke-width="2" stroke-dasharray="6 6"/>
+${box(8, 'The page', 'your site, your login')}${arrow(182, 'structure')}
+${box(232, 'The panel', 'closed shadow root')}${arrow(406, 'messages')}
+${box(456, 'Extension', 'holds your key', true)}${arrow(630, 'request + structure')}
+${box(680, 'feature.agent', 'on c0mpute, checks code')}${arrow(854, 'request + structure')}
+${box(864, 'The model', 'peer node or fallback')}
+</svg>`;
+}
+
+export async function securityPage() {
+  const total = Object.values(SCAN.counts).reduce((a, b) => a + b, 0) || 1;
+  const desc = 'feature.agent security report: what the extension can touch, where your data goes, what is checked before code runs, the store scan findings, and what is not guaranteed.';
+  const li = (items, cls) => `<ul class="marks ${cls}">${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  return `${head('Security report · feature.agent', desc, { canonical: 'security' })}<body>${nav('/security')}<main class="docs sec">
+<p class="eyebrow">Security report · extension ${esc(SCAN.bundle)} · ${esc(SCAN.date)}</p>
+<h1>What it can touch,<br>and what it cannot.</h1>
+<p class="lede">feature.agent runs code a model wrote, inside sites where you are signed in. That deserves a straight account: what is checked, what is guaranteed, and where the guarantees stop.</p>
+
+<div class="tiles">
+  <div class="tile ok"><b>0</b><span>critical findings in the store scan</span></div>
+  <div class="tile warn"><b>${SCAN.counts.high + SCAN.counts.medium}</b><span>disclosed findings, explained below</span></div>
+  <div class="tile"><b>1</b><span>site per feature, never more</span></div>
+  <div class="tile"><b>0</b><span>typed values or page text read</span></div>
+  <div class="tile"><b>${CHECKS.length}</b><span>checks before you see any code</span></div>
+</div>
+
+<h2>Where your data goes</h2>
+<div class="card flowwrap">${flowSvg()}</div>
+<p class="mute small">Your request and the page's structure (tags, ids, classes, labels of buttons, links and headings) cross the dotted line. Your account key, what you typed, and the page's text do not.</p>
+
+<h2 id="scan">Store scan</h2>
+<div class="card">
+  <p>Scanned by the TronBrowser Store (<code>${esc(SCAN.scanner)}</code>). Publishable: <b>yes</b>, no critical findings. The store's label for it is <b>${esc(SCAN.label)}</b>, because of the first finding below.</p>
+  <div class="sevbar" role="img" aria-label="${Object.entries(SCAN.counts).map(([k, v]) => `${v} ${k}`).join(', ')}">${Object.entries(SCAN.counts).map(([k, v]) => `<i style="flex:${Math.max(v, 0.35)};background:${v ? SEV[k] : '#25303d'}" title="${v} ${k}"></i>`).join('')}</div>
+  <p class="sevkey">${Object.entries(SCAN.counts).map(([k, v]) => `<span><i style="background:${SEV[k]}"></i>${v} ${k}</span>`).join('')}</p>
+  ${SCAN.findings.map((f) => `<div class="finding"><span class="sev" style="background:${SEV[f.sev]}">${f.sev}</span><div><b>${esc(f.what)}</b> <code>${esc(f.rule)}</code><p>${esc(f.why)}</p></div></div>`).join('')}
+</div>
+
+<h2 id="permissions">What the extension asks the browser for</h2>
+<div class="perms">${PERMS.map(([p, why]) => `<div class="perm"><code>${esc(p)}</code><p>${esc(why)}</p></div>`).join('')}</div>
+
+<h2 id="checks">Checked before you see any code</h2>
+<p>Every build, every change and every hand edit goes through these. A build that fails is sent back to the model and is never stored or counted.</p>
+${li(CHECKS, 'yes cols')}
+
+<h2 id="holds">What holds</h2>
+${li(HOLDS, 'yes')}
+
+<h2 id="limits">What is not guaranteed</h2>
+${li(NOT_GUARANTEED, 'no')}
+
+<h2 id="tested">How this is tested</h2>
+<p>On every change, the packaged extension is loaded into a real Chrome against a pretend signed-in site with a filled-in search box and a table of customer emails. The test fails if any of that text reaches the model, if anything runs before approval, if the feature appears twice, or if it still runs after being switched off. The source, the checks and the test are public: <a href="https://github.com/profullstack/feature.agent">github.com/profullstack/feature.agent</a>.</p>
+
+<h2 id="report">Found a problem?</h2>
+<p>Write to <a href="mailto:hello@profullstack.com">hello@profullstack.com</a> with what you did and what happened. Reports about a shared feature should include its link.</p>
+<p class="mute">v${esc(VERSION)} · <a href="/docs">Docs</a></p>
+</main>${await foot()}</body></html>`;
+}
+
 export function llmsTxt() {
   const L = LIMITS();
   return `# feature.agent
@@ -321,6 +441,7 @@ export function llmsTxt() {
 
 - Site: ${SITE}
 - Docs (widget, fa runtime, API, MCP, CLI): ${SITE}docs
+- Security report: ${SITE}security
 - MCP (streamable HTTP, Bearer fa_ key): ${SITE}mcp
 - Free account key: POST ${SITE}api/v1/signup
 - Build: POST ${SITE}api/v1/features/build {"url":"https://example.com/page","prompt":"..."} then poll GET /api/v1/jobs/:id

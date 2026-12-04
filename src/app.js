@@ -7,7 +7,7 @@ import * as A from './accounts.js';
 import * as F from './features.js';
 import { rt } from './rt.js';
 import { handleMcp, TOOL_NAMES } from './mcp.js';
-import { appPage, docsPage, homePage, llmsTxt, pricingPage, sharedPage } from './pages.js';
+import { appPage, docsPage, homePage, securityPage, llmsTxt, pricingPage, sharedPage } from './pages.js';
 import { one } from './db.js';
 import { FaError } from './util.js';
 import { NAME, SITE, VERSION } from './version.js';
@@ -77,6 +77,7 @@ app.get('/:zip{feature-agent-(?:extension|firefox)\\.zip}', (c) => {
 app.get('/', async (c) => c.html(await homePage()));
 app.get('/pricing', async (c) => c.html(await pricingPage({ checkout: A.coinpayReady() })));
 app.get('/docs', async (c) => c.html(await docsPage()));
+app.get('/security', async (c) => c.html(await securityPage()));
 app.get('/app', async (c) => c.html(await appPage({ oauth: oauthReady(), checkout: A.coinpayReady() })));
 app.get('/f/:slug', async (c) => {
   let f = null;
@@ -87,7 +88,7 @@ app.get('/f/:slug', async (c) => {
 });
 app.get('/llms.txt', (c) => c.text(llmsTxt()));
 app.get('/robots.txt', (c) => c.text(`User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /api/\nSitemap: ${SITE}sitemap.xml\n`));
-app.get('/sitemap.xml', (c) => c.body(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'pricing', 'docs', 'llms.txt'].map((p) => `<url><loc>${SITE}${p}</loc></url>`).join('')}</urlset>`, 200, { 'content-type': 'application/xml' }));
+app.get('/sitemap.xml', (c) => c.body(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'pricing', 'docs', 'security', 'llms.txt'].map((p) => `<url><loc>${SITE}${p}</loc></url>`).join('')}</urlset>`, 200, { 'content-type': 'application/xml' }));
 app.get('/bot', (c) => c.text('feature.agent reads one public page when a customer asks for a feature for it from the API or CLI (structure only: tags, ids, classes, short labels). Up to 1.5 MB, one request, no crawling. Contact: hello@profullstack.com\n'));
 app.get('/health', (c) => {
   try {
