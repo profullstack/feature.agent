@@ -47,6 +47,6 @@ jobs:
     secrets: inherit
     with:
       name: feature.agent
-      slug: feature-agent
+      slug: featureagent
       manifest: extension/manifest.json
       bundle_url: https://github.com/${{ github.repository }}/releases/download/${{ needs.build.outputs.tag }}/feature-agent-extension.zip
