@@ -1,6 +1,6 @@
 {
   "name": "feature.agent",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Describe a feature, get it running on any website. An AI widget for web extensions that builds features, hosts them on c0mpute, and runs them inside the page with your own session. No iframes.",
   "type": "module",

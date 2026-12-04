@@ -72,13 +72,18 @@ function planCards() {
 ${PLANS.map((p) => `<div class="pack"><h3>${esc(p.label)}</h3><p class="price">${usd(p.cents)}</p><p><b>${L.pro.builds} features a day</b></p><p class="mute">${esc(p.blurb)}. Paid with crypto through CoinPay. Nothing renews by itself.</p></div>`).join('')}`;
 }
 
-const INSTALL = `<ol class="install">
-<li><a class="btn primary" href="/feature-agent-extension.zip">Download the extension</a> and unzip it.</li>
+const STORE = 'https://tronbrowser.dev/store/extension.html?slug=featureagent';
+const INSTALL = `<div class="card"><h3 style="margin-top:0">Using TronBrowser?</h3>
+<p>Install it in one click from the TronBrowser Store, with automatic updates. Then open the extension's <b>Details</b> and switch on <b>Allow User Scripts</b>.</p>
+<p><a class="btn primary" href="${STORE}">Get it from the TronBrowser Store</a></p></div>
+<h3>Any other Chromium browser</h3>
+<ol class="install">
+<li><a class="btn" href="/feature-agent-extension.zip">Download the extension</a> and unzip it.</li>
 <li>Open <code>chrome://extensions</code> (Chrome, Edge, Brave, Arc), switch on <b>Developer mode</b>, choose <b>Load unpacked</b> and pick the unzipped folder.</li>
 <li>Open the extension's <b>Details</b> and switch on <b>Allow User Scripts</b>. That is the browser's own switch for extensions that run scripts you approve.</li>
 <li>Go to any site, click the feature.agent icon and say what you want.</li>
 </ol>
-<p class="mute small">Firefox 136 or newer: load <code>manifest.json</code> from <code>about:debugging</code> and allow the user scripts permission when asked. A store listing is not published yet.</p>`;
+<p class="mute small">Firefox 136 or newer: load <code>manifest.json</code> from <code>about:debugging</code> and allow the user scripts permission when asked. It is also in the <a href="${STORE}">TronBrowser Store</a>.</p>`;
 
 export async function homePage() {
   const L = LIMITS();
@@ -320,7 +325,7 @@ export function llmsTxt() {
 - Free account key: POST ${SITE}api/v1/signup
 - Build: POST ${SITE}api/v1/features/build {"url":"https://example.com/page","prompt":"..."} then poll GET /api/v1/jobs/:id
 - Turn on: PATCH ${SITE}api/v1/features/:id {"state":"on"} (the person's extension then runs it on that site)
-- Extension: ${SITE}feature-agent-extension.zip
+- Extension: ${SITE}feature-agent-extension.zip (TronBrowser Store: ${STORE})
 - Widget files for your own extension: ${SITE}widget/content.js, ${SITE}widget/background.js, ${SITE}widget/runtime.js
 - Pricing: ${SITE}pricing (trial ${L.trial.builds}/day for ${TRIAL_DAYS()} days, free ${L.free.builds}/day, ${PLANS.map((p) => `${p.label} ${usd(p.cents)}`).join(', ')}; ${L.pro.builds}/day on Pro)
 `;
