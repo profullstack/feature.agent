@@ -51,7 +51,45 @@ The fa object:
 - fa.fetch(url, {method, headers, body})  other sites listed under HOSTS only, sent without cookies; resolves to {ok, status, text(), json()}
 - fa.toast(text)  a short message at the bottom of the page
 - fa.onNavigate(fn)  fn(url) after the address changes
-- fa.page  {url, origin, title}`;
+- fa.page  {url, origin, title}
+
+Common mistakes to avoid:
+- __FA__ is the class of your container only. Give the elements inside it plain class names (el.className = 'btn') and write CSS as .__FA__ .btn { }.
+- fa.store values are JSON: save true or false, not the strings "true" or "false", and compare with === true.
+- Read an attribute, then compare: el.getAttribute('aria-pressed') === 'true'. Never write !x === y.
+- Check that an element exists before using it.
+
+A complete example reply, for the request "add a button that hides the sidebar and remembers it":
+
+NAME: Hide sidebar toggle
+SUMMARY: Adds a Hide sidebar button at the top of the page that collapses the sidebar and remembers your choice.
+PATHS: /*
+HOSTS: none
+\`\`\`css
+.__FA__ { display: inline-block; margin: 0 8px; }
+.__FA__ .btn { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+\`\`\`
+\`\`\`js
+const root = fa.root('span');
+const header = document.querySelector('header') || document.body;
+header.prepend(root);
+const btn = document.createElement('button');
+btn.className = 'btn';
+root.appendChild(btn);
+let hidden = (await fa.store.get('hidden')) === true;
+function apply() {
+  const side = document.querySelector('aside, #sidebar, [role="complementary"]');
+  if (side) side.style.display = hidden ? 'none' : '';
+  btn.textContent = hidden ? 'Show sidebar' : 'Hide sidebar';
+}
+btn.addEventListener('click', async () => {
+  hidden = !hidden;
+  apply();
+  await fa.store.set('hidden', hidden);
+});
+apply();
+fa.onNavigate(apply);
+\`\`\``;
 
 /* ------------------------------------------------------------ pages -- */
 

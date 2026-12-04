@@ -60,6 +60,11 @@ export function lint({ js, css = '', origin, hosts = [] }) {
     errors.push(`the JavaScript does not parse: ${String(e.message).slice(0, 160)}`);
   }
   for (const [re, what] of BANNED) if (re.test(code)) errors.push(`do not use ${what}`);
+  // Mistakes small models make that parse fine and then quietly do nothing.
+  if (/className\s*=\s*['"`][^'"`]*\s\.[\w-]/.test(code) || /classList\.add\(\s*['"`]\./.test(code)) {
+    errors.push('a class name was written with a dot: className takes plain names like "btn", the dot belongs in CSS selectors only');
+  }
+  if (/![\w.$]+(?:\([^()]*\))?\s*={2,3}\s*['"`\w]/.test(code)) errors.push('"!x === y" negates x before comparing; write x !== y');
   if (/@import|expression\s*\(|javascript:/i.test(css)) errors.push('do not use @import, expression() or javascript: in CSS');
 
   const own = hostOf(origin);
