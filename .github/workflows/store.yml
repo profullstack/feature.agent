@@ -1,0 +1,52 @@
+name: store
+
+# On every release: build the extension, attach the zips to the release, and
+# publish that version to the TronBrowser store (tronbrowser.dev/store), which
+# is where TronBrowser installs and auto-updates it from.
+#
+# Needs one secret: TRONBROWSER_STORE_TOKEN, a tbpub_ publisher token minted
+# from a signed-in session at tronbrowser.dev (the store refuses to mint one
+# any other way). Without it the build and upload still run and the publish
+# job fails with a clear message.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build and publish (for example v0.1.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - id: tag
+        run: echo "tag=${{ github.event.release.tag_name || inputs.tag }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/build-extension.mjs --api https://feature.agent.pit.world
+      - name: Attach the zips to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ steps.tag.outputs.tag }}" dist/feature-agent-extension.zip dist/feature-agent-firefox.zip --clobber
+
+  publish-to-store:
+    needs: build
+    uses: profullstack/tronbrowser.dev/.github/workflows/store-publish.yml@main
+    secrets: inherit
+    with:
+      name: feature.agent
+      slug: feature-agent
+      manifest: extension/manifest.json
+      bundle_url: https://github.com/${{ github.repository }}/releases/download/${{ needs.build.outputs.tag }}/feature-agent-extension.zip
