@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>feature.agent</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0b0f14; color: #e8edf3; font: 16px/1.6 ui-sans-serif, system-ui, sans-serif; }
+  main { max-width: 620px; margin: 0 auto; padding: 32px 20px; }
+  h1 { font-size: 26px; } h1 i { color: #ffb347; font-style: normal; }
+  ol li { margin: 10px 0; }
+  code { background: #121820; border: 1px solid #25303d; border-radius: 6px; padding: 1px 6px; }
+  button { font: inherit; font-weight: 600; background: #ffb347; color: #0b0f14; border: 0; border-radius: 10px; padding: 9px 16px; cursor: pointer; }
+  .ok { color: #7cf5c9; } .no { color: #ffd27c; }
+  a { color: #ffb347; }
+</style>
+</head>
+<body>
+<main>
+  <h1>feature<i>.agent</i></h1>
+  <p id="status">Checking…</p>
+  <div id="chrome" hidden>
+    <ol>
+      <li>Open <code>chrome://extensions</code> and find feature.agent.</li>
+      <li>Click <b>Details</b>.</li>
+      <li>Turn on <b>Allow User Scripts</b>. (On Chrome older than 138, turn on <b>Developer mode</b> at the top right instead.)</li>
+      <li>Reload the page you want to change.</li>
+    </ol>
+  </div>
+  <div id="firefox" hidden>
+    <p><button id="allow">Allow user scripts</button></p>
+  </div>
+  <p>Then open any site, click the feature.agent icon (or press Alt+Shift+F) and say what you want.</p>
+  <p><a id="site" href="https://feature.agent.pit.world/docs" target="_blank" rel="noopener">Docs</a></p>
+</main>
+<script type="module" src="options.js"></script>
+</body>
+</html>
